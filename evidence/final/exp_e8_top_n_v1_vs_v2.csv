@@ -1,3 +1,3 @@
 modelo,filas_leidas_por_cassandra,tombstones_leidos,filas_devueltas,trabajo_en_el_cliente,ms_en_el_cliente,latencia_mediana_ms,top_n,mismo_top_n
-"entrega 2: org_service_daily_cost, IN + GROUP BY",68,0,6,ordenar 6 sumas y cortar en 3,0.014,1.09,analytics > genai > compute,True
-"final: org_top_services_14d, ranking precalculado",3,1,3,ninguno,0.0,0.73,analytics > genai > compute,True
+"entrega 2: org_service_daily_cost, IN + GROUP BY",68,0,6,ordenar 6 sumas y cortar en 3,0.017,1.36,analytics > genai > compute,True
+"final: org_top_services_14d, ranking precalculado",3,1,3,ninguno,0.0,0.86,analytics > genai > compute,True

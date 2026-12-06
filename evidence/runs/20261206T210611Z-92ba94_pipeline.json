@@ -1,0 +1,308 @@
+{
+  "run_id": "20261206T210611Z-92ba94",
+  "step": "pipeline",
+  "started_at": "2026-12-06T21:06:11+00:00",
+  "finished_at": "2026-12-06T21:08:30+00:00",
+  "counts": {
+    "bronze.customers_orgs": {
+      "landing": 80,
+      "bronze": 80,
+      "quarantine": 0,
+      "partition": "ingest_date"
+    },
+    "bronze.users": {
+      "landing": 800,
+      "bronze": 800,
+      "quarantine": 0,
+      "partition": "ingest_date"
+    },
+    "bronze.resources": {
+      "landing": 400,
+      "bronze": 400,
+      "quarantine": 0,
+      "partition": "ingest_date"
+    },
+    "bronze.support_tickets": {
+      "landing": 1000,
+      "bronze": 1000,
+      "quarantine": 0,
+      "partition": "ingest_date"
+    },
+    "bronze.marketing_touches": {
+      "landing": 1500,
+      "bronze": 1500,
+      "quarantine": 0,
+      "partition": "ingest_date"
+    },
+    "bronze.nps_surveys": {
+      "landing": 92,
+      "bronze": 92,
+      "quarantine": 0,
+      "partition": "ingest_date"
+    },
+    "bronze.billing_monthly": {
+      "landing": 240,
+      "bronze": 240,
+      "quarantine": 0,
+      "partition": "month"
+    },
+    "silver.customers_orgs": {
+      "rows": 80,
+      "nps_fuera_de_rango": 1,
+      "plan_inconsistente": 25
+    },
+    "silver.resources": {
+      "rows": 400,
+      "pii": 85
+    },
+    "silver.users": {
+      "rows": 800,
+      "login_anterior_al_alta": 232
+    },
+    "silver.billing_monthly": {
+      "bronze": 240,
+      "silver": 227,
+      "quarantine": 13,
+      "fx_forzado": 150,
+      "creditos_completados": 133
+    },
+    "silver.support_tickets": {
+      "bronze": 1000,
+      "silver": 1000,
+      "quarantine": 0,
+      "csat_fuera_de_rango": 40,
+      "abiertos": 240
+    },
+    "silver.usage_events": {
+      "bronze": 43200,
+      "silver": 42989,
+      "quarantine": 211,
+      "quarantine_por_regla": {
+        "costo_negativo": 211
+      },
+      "tardios": 39371,
+      "unit_completada": 2033,
+      "fechas": 60
+    },
+    "gold.org_daily_usage_by_service": {
+      "filas": 11050,
+      "costo_silver": 148351.58,
+      "costo_gold": 148351.58,
+      "fechas": 60
+    },
+    "serving.org_daily_usage_by_service": {
+      "filas": 11050,
+      "particiones_reemplazadas": null,
+      "tareas": 8,
+      "errores": 0,
+      "segundos": 1.0,
+      "filas_por_el_driver": 0,
+      "fechas": null,
+      "filas_en_cassandra": 11050
+    },
+    "streaming": {
+      "lotes": 13,
+      "eventos_bronze": 43200
+    },
+    "gold.cost_anomaly_mart": {
+      "filas": 11050,
+      "con_score": 11050,
+      "anomalias": 63,
+      "umbral": 3.5
+    },
+    "gold.org_top_services_14d": {
+      "filas": 15599,
+      "fechas_de_corte": 60,
+      "ventana_dias": 14,
+      "costo_ultima_ventana": 34375.96
+    },
+    "gold.revenue_by_org_month": {
+      "filas": 240,
+      "revenue_usd": 172252.22,
+      "facturas": 227,
+      "facturas_en_quarantine": 13
+    },
+    "gold.tickets_by_org_date": {
+      "filas": 984,
+      "tickets": 1000
+    },
+    "gold.tickets_daily_by_severity": {
+      "filas": 575,
+      "dias": 115,
+      "severidades": [
+        "critical",
+        "high",
+        "low",
+        "medium",
+        "all"
+      ],
+      "criticos": 56
+    },
+    "gold.genai_tokens_by_org_date": {
+      "filas": 1131,
+      "tokens": 2545481,
+      "costo_estimado_usd": 5.09,
+      "costo_registrado_usd": 29710.44
+    },
+    "serving.org_top_services_14d": {
+      "filas": 15599,
+      "particiones_reemplazadas": 4796,
+      "tareas": 8,
+      "errores": 0,
+      "segundos": 2.1,
+      "filas_por_el_driver": 0,
+      "fechas": null,
+      "filas_en_cassandra": 15599
+    },
+    "serving.support_daily_tickets": {
+      "filas": 575,
+      "particiones_reemplazadas": null,
+      "tareas": 8,
+      "errores": 0,
+      "segundos": 0.5,
+      "filas_por_el_driver": 0,
+      "fechas": null,
+      "filas_en_cassandra": 575
+    },
+    "serving.revenue_by_org_month": {
+      "filas": 240,
+      "particiones_reemplazadas": null,
+      "tareas": 8,
+      "errores": 0,
+      "segundos": 0.4,
+      "filas_por_el_driver": 0,
+      "fechas": null,
+      "filas_en_cassandra": 240
+    },
+    "serving.genai_tokens_by_org_date": {
+      "filas": 1131,
+      "particiones_reemplazadas": null,
+      "tareas": 8,
+      "errores": 0,
+      "segundos": 0.5,
+      "filas_por_el_driver": 0,
+      "fechas": null,
+      "filas_en_cassandra": 1131
+    },
+    "serving.cost_anomalies_by_date": {
+      "filas": 63,
+      "particiones_reemplazadas": 60,
+      "tareas": 8,
+      "errores": 0,
+      "segundos": 1.2,
+      "filas_por_el_driver": 0,
+      "fechas": null,
+      "filas_en_cassandra": 63
+    }
+  },
+  "checks": {
+    "bronze.customers_orgs.conteo": {
+      "ok": true,
+      "detail": "80 = 80 + 0"
+    },
+    "bronze.users.conteo": {
+      "ok": true,
+      "detail": "800 = 800 + 0"
+    },
+    "bronze.resources.conteo": {
+      "ok": true,
+      "detail": "400 = 400 + 0"
+    },
+    "bronze.support_tickets.conteo": {
+      "ok": true,
+      "detail": "1000 = 1000 + 0"
+    },
+    "bronze.marketing_touches.conteo": {
+      "ok": true,
+      "detail": "1500 = 1500 + 0"
+    },
+    "bronze.nps_surveys.conteo": {
+      "ok": true,
+      "detail": "92 = 92 + 0"
+    },
+    "bronze.billing_monthly.conteo": {
+      "ok": true,
+      "detail": "240 = 240 + 0"
+    },
+    "silver.billing_monthly.conteo": {
+      "ok": true,
+      "detail": "240 = 227 + 13"
+    },
+    "silver.support_tickets.conteo": {
+      "ok": true,
+      "detail": "1000 = 1000 + 0"
+    },
+    "silver.usage_events.conteo": {
+      "ok": true,
+      "detail": "43200 = 42989 + 211"
+    },
+    "gold.org_daily_usage_by_service.reconciliacion": {
+      "ok": true,
+      "detail": "Silver 148,351.58 USD vs Gold 148,351.58 USD"
+    },
+    "serving.org_daily_usage_by_service.carga_sin_errores": {
+      "ok": true,
+      "detail": "11050 filas en 8 tareas, 0 errores"
+    },
+    "gold.org_top_services_14d.reconciliacion": {
+      "ok": true,
+      "detail": "ventana al 2025-08-31: mart 34,375.96 USD vs Gold 34,375.96 USD; puestos únicos 15599 de 15599"
+    },
+    "gold.revenue_by_org_month.reconciliacion": {
+      "ok": true,
+      "detail": "Silver 172,252.22 USD vs Gold 172,252.22 USD; 227 facturas"
+    },
+    "gold.tickets.reconciliacion": {
+      "ok": true,
+      "detail": "Silver 1000 tickets; por severidad 1000; total diario 1000"
+    },
+    "gold.genai_tokens_by_org_date.reconciliacion": {
+      "ok": true,
+      "detail": "Silver 2,545,481 tokens vs Gold 2,545,481"
+    },
+    "serving.org_daily_usage_by_service.conteo": {
+      "ok": true,
+      "detail": "11050 filas del mart, 11050 en Cassandra"
+    },
+    "serving.org_top_services_14d.carga_sin_errores": {
+      "ok": true,
+      "detail": "15599 filas en 8 tareas, 0 errores"
+    },
+    "serving.org_top_services_14d.conteo": {
+      "ok": true,
+      "detail": "15599 filas del mart, 15599 en Cassandra"
+    },
+    "serving.support_daily_tickets.carga_sin_errores": {
+      "ok": true,
+      "detail": "575 filas en 8 tareas, 0 errores"
+    },
+    "serving.support_daily_tickets.conteo": {
+      "ok": true,
+      "detail": "575 filas del mart, 575 en Cassandra"
+    },
+    "serving.revenue_by_org_month.carga_sin_errores": {
+      "ok": true,
+      "detail": "240 filas en 8 tareas, 0 errores"
+    },
+    "serving.revenue_by_org_month.conteo": {
+      "ok": true,
+      "detail": "240 filas del mart, 240 en Cassandra"
+    },
+    "serving.genai_tokens_by_org_date.carga_sin_errores": {
+      "ok": true,
+      "detail": "1131 filas en 8 tareas, 0 errores"
+    },
+    "serving.genai_tokens_by_org_date.conteo": {
+      "ok": true,
+      "detail": "1131 filas del mart, 1131 en Cassandra"
+    },
+    "serving.cost_anomalies_by_date.carga_sin_errores": {
+      "ok": true,
+      "detail": "63 filas en 8 tareas, 0 errores"
+    },
+    "serving.cost_anomalies_by_date.conteo": {
+      "ok": true,
+      "detail": "63 filas del mart, 63 en Cassandra"
+    }
+  }
+}

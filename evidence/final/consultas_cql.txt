@@ -1,4 +1,4 @@
--- Salida de las consultas de cql/queries.cql contra Cassandra, 2026-12-06T20:55:29+00:00
+-- Salida de las consultas de cql/queries.cql contra Cassandra, 2026-12-06T21:13:32+00:00
 -- Cada resultado es lo que devuelve Cassandra, sin procesar en el cliente.
 
 -- Consulta 1 (7.4.1): costos y requests diarios de una organización, por servicio, en un rango de fechas
