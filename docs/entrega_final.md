@@ -85,7 +85,7 @@ Ningún componente del diagrama es aspiracional.
 
 La corrida tiene 27 controles y pasan todos: los conteos de cada capa, la reconciliación de cada mart (por ejemplo, Gold suma 148.351,58 USD, lo mismo que Silver; el top-N de la última ventana suma 34.375,96 USD, lo mismo que el mart diario en esos 14 días; revenue suma 172.252,22 USD, lo mismo que Silver de facturación) y la carga y el conteo de cada tabla de Cassandra.
 
-En cada fila, lo que entra es igual a lo que sale más lo que va a quarantine ([`gobierno.md`](gobierno.md), controles).
+En Bronze y Silver, lo que entra es igual a lo que sale más lo que va a quarantine; en Gold, cada mart se reconcilia contra Silver ([`gobierno.md`](gobierno.md), controles).
 
 **Streaming.** Lee el directorio con el esquema explícito, 10 archivos por lote, con watermark de 1 hora sobre `ingest_ts`, `dropDuplicatesWithinWatermark(["event_id"])` y checkpoint propio. El foreachBatch escribe Bronze en la partición de su lote, recalcula Silver y Gold de las fechas que tocó y recarga esas fechas en la tabla de la consulta 1. Los tardíos no se descartan: quedan marcados con `is_late` y se cuentan en `late_events` (D-06, D-13, D-15; experimentos E1 y E2 de la entrega 2, que se vuelven a correr en el CI).
 
@@ -235,7 +235,7 @@ Mismo formato que en las entregas anteriores: decisión, hipótesis, ejecución,
 | 5 | Producto | 11 | 11 | Sí | 11 |
 | Anomalías | FinOps | 3 | 3 | Sí | 3 |
 
-Las seis responden en 1 a 2 ms (mediana de varias ejecuciones).
+Las seis responden en alrededor de 1 ms (mediana de varias ejecuciones; los tiempos varían un poco entre corridas del CI, los conteos no).
 
 **Conclusión.** Las seis consultas son correctas y Cassandra no lee nada que no devuelva. El test de integración hace la misma comparación sobre la muestra en cada push.
 
@@ -268,10 +268,10 @@ Las seis responden en 1 a 2 ms (mediana de varias ejecuciones).
 
 | Camino | Filas | Filas por el driver | Tareas que escriben | Segundos | Errores |
 |---|---|---|---|---|---|
-| Entrega 2: `toPandas()` y escritura desde el driver | 11.050 | 11.050 | 1 | 2,2 | 0 |
-| Final: `mapPartitions` en los executors | 11.050 | 0 | 8 | 1,6 | 0 |
+| Entrega 2: `toPandas()` y escritura desde el driver | 11.050 | 11.050 | 1 | 1,8 | 0 |
+| Final: `mapPartitions` en los executors | 11.050 | 0 | 8 | 1,3 | 0 |
 
-**Conclusión.** A este tamaño los tiempos son parecidos. La diferencia es cómo escala: en el camino de la entrega 2, el mart entero tiene que entrar en la memoria del driver y escribe un solo proceso; en el final, cada executor escribe su parte y el trabajo crece con el clúster.
+**Conclusión.** A este tamaño los tiempos son parecidos (en otra corrida del CI dieron 2,2 y 1,6 segundos). La diferencia es cómo escala: en el camino de la entrega 2, el mart entero tiene que entrar en la memoria del driver y escribe un solo proceso; en el final, cada executor escribe su parte y el trabajo crece con el clúster.
 
 ### E10. La regla `costo_negativo`
 
