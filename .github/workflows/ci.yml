@@ -6,6 +6,8 @@
 #           Cassandra con las seis consultas, experimentos e idempotencia. La salida de
 #           las consultas y los experimentos queda en el resumen de la corrida y como
 #           artefacto; en la rama final-mvp también se commitea en evidence/final/.
+# Las últimas líneas de cada paso quedan además como anotaciones de la corrida
+# (scripts/ci_anotar.sh), que se leen sin permisos de administrador.
 name: CI
 
 on:
@@ -41,7 +43,13 @@ jobs:
       - name: Dependencias
         run: pip install -r requirements-dev.txt
       - name: Tests unitarios
-        run: python -m pytest -q -m "not integration"
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          python -m pytest -q -m "not integration" 2>&1 | tee logs/tests_unitarios.log
+      - name: Anotar el resultado
+        if: always()
+        run: scripts/ci_anotar.sh logs/tests_unitarios.log
 
   pipeline:
     name: Pipeline completo con Cassandra
@@ -83,16 +91,32 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Test de integración (muestra de 20 archivos, con Cassandra)
-        run: python -m pytest -q -m integration
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          python -m pytest -q -m integration 2>&1 | tee logs/integracion.log
 
       - name: Pipeline completo, de Landing a Cassandra
-        run: python -u -m cpa.pipeline
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          python -u -m cpa.pipeline 2>&1 | tee logs/pipeline.log
 
       - name: Experimentos
-        run: python -u scripts/experimentos.py
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          python -u scripts/experimentos.py 2>&1 | tee logs/experimentos.log
 
       - name: Idempotencia (dos re-ejecuciones del pipeline)
-        run: python -u scripts/idempotencia.py
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          python -u scripts/idempotencia.py 2>&1 | tee logs/idempotencia.log
+
+      - name: Anotar el resultado
+        if: always()
+        run: scripts/ci_anotar.sh logs/*.log
 
       - name: Resumen de la corrida
         if: always()
@@ -119,6 +143,7 @@ jobs:
           path: |
             evidence/final/
             evidence/runs/
+            logs/
 
       - name: Commitear la evidencia en la rama
         if: success() && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/final-mvp')

@@ -18,3 +18,4 @@ derby.log
 .env
 config/*.local.toml
 secure-connect-*.zip
+logs/

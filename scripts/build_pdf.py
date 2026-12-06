@@ -7,7 +7,9 @@ Convierte el Markdown a HTML, reemplaza los bloques ```mermaid por diagramas
 Chrome headless. Los links relativos al repo pasan a apuntar a GitHub.
 """
 import html
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +17,20 @@ from pathlib import Path
 import markdown
 
 REPO_URL = "https://github.com/gonrc/cloud-provider-analytics/blob/main"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME_CANDIDATES = [
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "google-chrome", "chromium", "chromium-browser",
+]
+
+
+def chrome() -> str:
+    """Chrome (o Edge, o Chromium): la variable CHROME si está, si no el primero que exista."""
+    for c in [os.environ.get("CHROME")] + CHROME_CANDIDATES:
+        if c and (Path(c).exists() or shutil.which(c)):
+            return c
+    raise SystemExit("No encontré Chrome: definí la variable de entorno CHROME con su ruta.")
 
 CSS = """
 @page { size: A4; margin: 16mm 14mm; }
@@ -46,7 +61,7 @@ def github_slug(value: str, separator: str = "-") -> str:
 
 
 def to_html(md_path: Path) -> str:
-    text = md_path.read_text()
+    text = md_path.read_text(encoding="utf-8")
     text = re.sub(r"\]\(\.\./([^)#]+)\)", lambda m: f"]({REPO_URL}/{m.group(1)})", text)
     body = markdown.markdown(
         text,
@@ -72,9 +87,9 @@ def main() -> int:
     # El HTML se escribe junto al .md para que las imágenes con ruta relativa (img/...) resuelvan.
     html_path = md_path.resolve().parent / f".{md_path.stem}.tmp.html"
     try:
-        html_path.write_text(to_html(md_path))
+        html_path.write_text(to_html(md_path), encoding="utf-8")
         subprocess.run(
-            [CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+            [chrome(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
              "--virtual-time-budget=15000", f"--print-to-pdf={pdf_path.resolve()}", html_path.as_uri()],
             check=True, capture_output=True,
         )
