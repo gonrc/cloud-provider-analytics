@@ -1,0 +1,33 @@
+tabla,antes,reejecucion_mismo_checkpoint,reejecucion_sin_checkpoint,igual
+bronze/billing_monthly,240,240,240,True
+bronze/customers_orgs,80,80,80,True
+bronze/marketing_touches,1500,1500,1500,True
+bronze/nps_surveys,92,92,92,True
+bronze/resources,400,400,400,True
+bronze/support_tickets,1000,1000,1000,True
+bronze/usage_events,43200,43200,43200,True
+bronze/users,800,800,800,True
+cassandra/cost_anomalies_by_date,63,63,63,True
+cassandra/genai_tokens_by_org_date,1131,1131,1131,True
+cassandra/org_daily_usage_by_service,11050,11050,11050,True
+cassandra/org_top_services_14d,15599,15599,15599,True
+cassandra/revenue_by_org_month,240,240,240,True
+cassandra/support_daily_tickets,575,575,575,True
+gold/costo_total_usd,148351.58,148351.58,148351.58,True
+gold/finops/cost_anomaly_mart,11050,11050,11050,True
+gold/finops/org_daily_usage_by_service,11050,11050,11050,True
+gold/finops/org_top_services_14d,15599,15599,15599,True
+gold/finops/revenue_by_org_month,240,240,240,True
+gold/product/genai_tokens_by_org_date,1131,1131,1131,True
+gold/support/tickets_by_org_date,984,984,984,True
+gold/support/tickets_daily_by_severity,575,575,575,True
+quarantine/billing_monthly_silver,13,13,13,True
+quarantine/usage_events,211,211,211,True
+silver/billing_monthly,227,227,227,True
+silver/customers_orgs,80,80,80,True
+silver/resources,400,400,400,True
+silver/support_tickets,1000,1000,1000,True
+silver/usage_events,42989,42989,42989,True
+silver/usage_events event_id distintos,42989,42989,42989,True
+silver/users,800,800,800,True
+streaming: micro-lotes ejecutados (incluye el lote vacío con que Spark cierra),,0,13,

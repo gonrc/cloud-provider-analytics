@@ -1,0 +1,7 @@
+consulta,tabla,usuario,filas_cassandra,filas_lake,coinciden_valores_y_orden,filas_leidas_por_cassandra,latencia_mediana_ms
+q1,org_daily_usage_by_service,FinOps,34,34,True,34,2.05
+q2,org_top_services_14d,FinOps,3,3,True,3,0.84
+q3,support_daily_tickets,Soporte,30,30,True,30,1.25
+q4,revenue_by_org_month,FinOps,3,3,True,3,1.0
+q5,genai_tokens_by_org_date,Producto,11,11,True,11,0.71
+q6,cost_anomalies_by_date,FinOps,3,3,True,3,0.73

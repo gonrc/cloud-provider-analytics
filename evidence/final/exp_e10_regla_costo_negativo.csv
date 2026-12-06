@@ -1,0 +1,11 @@
+medida,valor
+"eventos con costo menor a -0,01",211
+costo total de esos eventos (USD),-917.6
+porcentaje del costo válido de Gold,0.62
+costo mínimo / mediana (USD),-154.4608 / -1.2927
+eventos con consumo (value) positivo,207
+eventos sin value,4
+organizaciones / servicios / métricas / días,67 / 6 / 3 / 58
+filas de Gold (org × día × servicio) que cambiarían,208
+filas de Gold que quedarían con costo negativo,35
+"de esas, días hoy marcados como anomalía",1
