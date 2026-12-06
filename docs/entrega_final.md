@@ -18,7 +18,7 @@ El pipeline corre de punta a punta con un comando, `make pipeline`: Landing → 
 | 34 | Calidad, gobierno, seguridad, metadatos y linaje | [Sección 6](#6-gobierno-pruebas-y-reproducibilidad) y [`gobierno.md`](gobierno.md) |
 | 35 | Configuración externa, instrucciones de ejecución y manejo de errores | `config/settings.toml`, [README](../README.md) y [sección 6](#6-gobierno-pruebas-y-reproducibilidad) |
 | 36 | Pruebas o evidencias que verifiquen el comportamiento | [Sección 6](#6-gobierno-pruebas-y-reproducibilidad): 66 tests y el CI |
-| 37 | Documentación técnica y presentación ejecutiva | Este documento, `DECISIONS.md`, `gobierno.md`; presentación a cargo del grupo |
+| 37 | Documentación técnica y presentación ejecutiva | Este documento, `DECISIONS.md`, `gobierno.md` y [`presentacion_ejecutiva.pdf`](presentacion_ejecutiva.pdf) |
 | 38 | Defensa oral remota con participación de todos | [`guion_video.md`](guion_video.md) |
 
 | Dimensión de la rúbrica | Peso | Dónde se ve |

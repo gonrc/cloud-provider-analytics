@@ -17,22 +17,23 @@ La consigna pide que la defensa explique arquitectura, decisiones, limitaciones,
   5. `evidence/final/exp_e8_top_n_v1_vs_v2.csv` y `exp_e9_carga_driver_vs_executors.csv`;
   6. `DECISIONS.md` en D-16;
   7. `docs/entrega_final.md`.
+- [ ] Tener abierta la presentación, [`presentacion_ejecutiva.pdf`](presentacion_ejecutiva.pdf): sigue el orden de los bloques y la tabla de abajo dice qué diapositivas van con cada uno. Las diapositivas muestran las cifras; la demo se hace sobre las pestañas.
 - [ ] Opcional, si alguien tiene Docker: `make cassandra` y `make pipeline` en una terminal, para mostrar `cqlsh` en vivo además del CI.
 - [ ] Grabar con la pantalla compartida y la cámara de quien habla. Fuente del editor grande (zoom 150%).
 - [ ] Cronometrar un ensayo. A 140 palabras por minuto el texto dura unos 14 minutos. Si se pasa de 15, recortar primero la lista de consultas del bloque 4 (alcanza con mostrar la 2, la 4 y las anomalías).
 
 ## Estructura
 
-| Bloque | Tiempo | Quién | Qué cubre | Peso en la rúbrica |
-|---|---|---|---|---|
-| 1. Problema y resultado | 0:00 – 1:30 | Nicolás | Caso, usuarios, qué entregamos, cómo se demuestra | Defensa |
-| 2. Arquitectura | 1:30 – 3:15 | Francisco | Lambda, zonas del lake, por qué así | Coherencia arquitectónica |
-| 3. Procesamiento y calidad | 3:15 – 5:30 | Juan Manuel | Batch y streaming, late data, reglas, D-16, marts | Procesamiento, end-to-end |
-| 4. Serving query-first y demo | 5:30 – 9:15 | Gonzalo | Respuesta a la devolución, modelo de Cassandra, demo de las consultas, E7 y E8 | Serving, end-to-end |
-| 5. La carga a Cassandra | 9:15 – 10:15 | Juan Manuel | Carga desde los executors, E9, tombstones | Serving, procesamiento |
-| 6. Analítica | 10:15 – 11:45 | Nicolás | Anomalías, métricas, límites, E11 | Analítica |
-| 7. Gobierno, pruebas y reproducibilidad | 11:45 – 13:15 | Francisco | Controles, linaje, tests, CI, idempotencia | Gobierno, ingeniería |
-| 8. Limitaciones, próximos pasos y cierre | 13:15 – 14:15 | Juan Manuel y Gonzalo | Lo que no resolvimos y qué haríamos | Defensa |
+| Bloque | Tiempo | Quién | Qué cubre | Diapositivas | Peso en la rúbrica |
+|---|---|---|---|---|---|
+| 1. Problema y resultado | 0:00 – 1:30 | Nicolás | Caso, usuarios, qué entregamos, cómo se demuestra | 1 a 3 | Defensa |
+| 2. Arquitectura | 1:30 – 3:15 | Francisco | Lambda, zonas del lake, por qué así | 4 y 5 | Coherencia arquitectónica |
+| 3. Procesamiento y calidad | 3:15 – 5:30 | Juan Manuel | Batch y streaming, late data, reglas, D-16, marts | 6 | Procesamiento, end-to-end |
+| 4. Serving query-first y demo | 5:30 – 9:15 | Gonzalo | Respuesta a la devolución, modelo de Cassandra, demo de las consultas, E7 y E8 | 7 a 9 | Serving, end-to-end |
+| 5. La carga a Cassandra | 9:15 – 10:15 | Juan Manuel | Carga desde los executors, E9, tombstones | 9 | Serving, procesamiento |
+| 6. Analítica | 10:15 – 11:45 | Nicolás | Anomalías, métricas, límites, E11 | 10 | Analítica |
+| 7. Gobierno, pruebas y reproducibilidad | 11:45 – 13:15 | Francisco | Controles, linaje, tests, CI, idempotencia | 11 | Gobierno, ingeniería |
+| 8. Limitaciones, próximos pasos y cierre | 13:15 – 14:15 | Juan Manuel y Gonzalo | Lo que no resolvimos y qué haríamos | 12 y 13 | Defensa |
 
 Cada integrante habla entre 3 y 4 minutos.
 

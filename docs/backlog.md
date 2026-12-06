@@ -13,7 +13,7 @@ Priorizado el 16/11/2026, después de la entrega 2, y actualizado el 06/12/2026 
 | 5 | `cost_anomaly_mart` en Cassandra y métricas del componente analítico | Analítica integrada con métricas y limitaciones (7.2.6) | Hecho | Tabla `cost_anomalies_by_date`; E3 y E11 |
 | 6 | Validar el Quickstart desde un entorno limpio | Criterio 7.6 | Hecho | GitHub Actions corre el Quickstart en una máquina limpia en cada push (D-20) |
 | 7 | Test de integración: el pipeline completo sobre una muestra chica, con conteos esperados | Pruebas (7.2.8) | Hecho | `tests/test_integration.py` |
-| 8 | Presentación ejecutiva, video y guion de la defensa con participación de los cuatro | Artefactos finales (7.5) | Guion hecho; video y presentación a cargo del grupo | `docs/guion_video.md` |
+| 8 | Presentación ejecutiva, video y guion de la defensa con participación de los cuatro | Artefactos finales (7.5) | Guion y presentación hechos; el video, a cargo del grupo | `docs/guion_video.md`, `docs/presentacion_ejecutiva.pdf` |
 | 9 | Diagrama y documentación finales consistentes con el código | Criterio 7.6 | Hecho | `docs/img/arquitectura_final.svg`, `docs/entrega_final.md`, `docs/gobierno.md`, `DECISIONS.md` |
 
 Sumados después de la devolución de la entrega 2:

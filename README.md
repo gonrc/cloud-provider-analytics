@@ -29,6 +29,7 @@ Lo que se suba después de la fecha límite de una entrega va en commits que emp
 | Evidencias de la corrida final, generadas por el CI | [`evidence/final/`](evidence/final/) y un registro por corrida en [`evidence/runs/`](evidence/runs/) |
 | Tests y CI | [`tests/`](tests/) y [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Respuesta a las devoluciones | [`docs/plan_de_correcciones.md`](docs/plan_de_correcciones.md) |
+| Presentación ejecutiva, 13 diapositivas en el orden del guion | [`docs/presentacion_ejecutiva.pdf`](docs/presentacion_ejecutiva.pdf) |
 | Guion del video de la defensa | [`docs/guion_video.md`](docs/guion_video.md) |
 | Backlog y estado de cada ítem | [`docs/backlog.md`](docs/backlog.md) |
 
