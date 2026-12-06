@@ -6,7 +6,7 @@ Escenarios:
      clase marca como causa de duplicados; acá se mide qué pasa con este diseño.
 
 Por tabla compara filas de Bronze, Silver, Gold, quarantine y Cassandra, y el costo
-total de Gold. Deja evidence/02_entrega/idempotencia.csv.
+total de Gold. Deja evidence/final/idempotencia.csv.
 
 Requiere Cassandra levantada. Uso: python scripts/idempotencia.py
 """
@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from cpa import serving  # noqa: E402
 from cpa.config import load_settings  # noqa: E402
 from cpa.spark import get_spark  # noqa: E402
 
@@ -37,7 +38,6 @@ def tables() -> list[tuple[str, str]]:
 
 
 def snapshot() -> dict:
-    from cassandra.cluster import Cluster
     spark = get_spark(CFG)
     counts = {}
     for zone, t in tables():
@@ -49,11 +49,8 @@ def snapshot() -> dict:
     counts["silver/usage_events event_id distintos"] = (spark.read.parquet(f"{P['silver']}/usage_events")
                                                        .select("event_id").distinct().count())
     spark.stop()
-    c = Cluster([CFG["serving"]["host"]], port=CFG["serving"]["port"])
-    s = c.connect(CFG["serving"]["keyspace"])
-    for t in ("org_daily_usage_by_service", "org_service_daily_cost"):
-        counts[f"cassandra/{t}"] = s.execute(f"SELECT COUNT(*) FROM {t}").one()[0]
-    c.shutdown()
+    for t in serving.TABLES:
+        counts[f"cassandra/{t.name}"] = serving.count_rows(CFG, t.name)
     return counts
 
 
@@ -82,8 +79,9 @@ def main() -> int:
                      "igual": a == b == c})
     rows.append({"tabla": "streaming: micro-lotes ejecutados (incluye el lote vacío con que Spark cierra)", "antes": "",
                  "reejecucion_mismo_checkpoint": s1.get("lotes"), "reejecucion_sin_checkpoint": s2.get("lotes"), "igual": ""})
-    out = Path(P["evidence"]) / "02_entrega" / "idempotencia.csv"
-    with out.open("w", newline="") as f:
+    out = Path(P["evidence_out"]) / "idempotencia.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)

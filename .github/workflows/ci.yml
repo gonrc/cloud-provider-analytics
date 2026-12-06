@@ -1,0 +1,132 @@
+# Integración continua y demo remota reproducible (D-20).
+#
+# tests:    tests unitarios (reglas, marts, contrato del modelo de Cassandra, escritor).
+# pipeline: levanta Cassandra 5.0 en un contenedor y corre, en una máquina limpia, lo
+#           mismo que el README: test de integración, pipeline completo de Landing a
+#           Cassandra con las seis consultas, experimentos e idempotencia. La salida de
+#           las consultas y los experimentos queda en el resumen de la corrida y como
+#           artefacto; en la rama final-mvp también se commitea en evidence/final/.
+name: CI
+
+on:
+  push:
+    branches: [main, final-mvp]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tests:
+    name: Tests unitarios
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Tests unitarios
+        run: python -m pytest -q -m "not integration"
+
+  pipeline:
+    name: Pipeline completo con Cassandra
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    services:
+      cassandra:
+        image: cassandra:5.0
+        ports:
+          - 9042:9042
+        env:
+          MAX_HEAP_SIZE: 1G
+          HEAP_NEWSIZE: 256M
+        options: >-
+          --health-cmd "cqlsh -e 'describe keyspaces'"
+          --health-interval 15s
+          --health-timeout 10s
+          --health-retries 20
+          --health-start-period 40s
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Test de integración (muestra de 20 archivos, con Cassandra)
+        run: python -m pytest -q -m integration
+
+      - name: Pipeline completo, de Landing a Cassandra
+        run: python -u -m cpa.pipeline
+
+      - name: Experimentos
+        run: python -u scripts/experimentos.py
+
+      - name: Idempotencia (dos re-ejecuciones del pipeline)
+        run: python -u scripts/idempotencia.py
+
+      - name: Resumen de la corrida
+        if: always()
+        run: |
+          {
+            echo "## Consultas servidas por Cassandra"
+            echo '```'
+            cat evidence/final/consultas_cql.txt
+            echo '```'
+            for f in evidence/final/exp_*.csv evidence/final/idempotencia.csv; do
+              echo "### $(basename "$f")"
+              echo '```'
+              cat "$f"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          for f in evidence/final/*; do echo "===== $f"; cat "$f"; echo; done
+          for f in evidence/runs/*_pipeline.json; do echo "===== $f"; cat "$f"; echo; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencia-${{ github.run_number }}
+          path: |
+            evidence/final/
+            evidence/runs/
+
+      - name: Commitear la evidencia en la rama
+        if: success() && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/final-mvp')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/final evidence/runs/*_pipeline.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "evidencia: corrida de CI ${{ github.run_number }} sobre ${GITHUB_SHA::7}"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

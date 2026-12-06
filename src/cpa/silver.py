@@ -10,8 +10,12 @@ Eventos de uso (reglas de la sección 7.5 del diseño):
   los micro-lotes previos. No se descarta; se marca para medirlo.
 - Enriquecimiento con plan_tier e industry de customers_orgs (broadcast).
 
-Maestros: customers_orgs, resources y users toman la última foto de Bronze;
-billing_monthly aplica D-10 (tipo de cambio de USD en 1, subtotales negativos a
+La regla costo_negativo (costo menor a -0,01) es una regla de negocio y no un filtro
+técnico: los 211 eventos que atrapa traen consumo positivo con costo negativo, y
+sumarlos dejaría 35 días de Gold con costo negativo (D-16).
+
+Maestros: customers_orgs, resources, users y support_tickets toman la última foto de
+Bronze; billing_monthly aplica D-10 (tipo de cambio de USD en 1, subtotales negativos a
 quarantine, revenue en USD).
 
 Cada tabla se escribe con overwrite dinámico de sus particiones, así que recalcular
@@ -129,11 +133,62 @@ def build_billing(spark: SparkSession, cfg: dict, run: Run) -> DataFrame:
     return out
 
 
+def build_tickets(spark: SparkSession, cfg: dict, run: Run) -> DataFrame:
+    """Tickets de soporte: última foto de Bronze, con las reglas de la sección 7.5 del diseño.
+
+    - La organización tiene que existir en customers_orgs y un ticket no puede resolverse
+      antes de crearse: si no, quarantine.
+    - CSAT fuera de 1 a 5 (hay 0, 6 y 7) pasa a nulo con un flag; la fila se conserva
+      porque el resto del ticket es válido.
+    - Sin resolved_at, el ticket está abierto (supuesto 10.1 del diseño).
+    """
+    paths = cfg["paths"]
+    b = _latest_snapshot(spark.read.parquet(f"{paths['bronze']}/support_tickets"))
+    rows_in = b.count()
+    orgs = spark.read.parquet(f"{paths['silver']}/customers_orgs").select("org_id", F.lit(True).alias("_org_ok"))
+    s = b.join(F.broadcast(orgs), "org_id", "left")
+
+    failed = []
+    s, ko = quality.split(s, F.col("_org_ok").isNull(), "organizacion_inexistente", "org_id no existe en customers_orgs")
+    failed.append(ko)
+    s, ko = quality.split(s, F.col("resolved_at") < F.col("created_at"), "resuelto_antes_de_creado",
+                          "resolved_at es anterior a created_at")
+    failed.append(ko)
+
+    out = (
+        s.drop("_org_ok")
+        .withColumn("severity", _norm("severity"))
+        .withColumn("category", _norm("category"))
+        .withColumn("dq_csat_out_of_range", F.col("csat").isNotNull() & ~F.col("csat").between(1, 5))
+        .withColumn("csat_raw", F.col("csat"))
+        .withColumn("csat", F.when(F.col("dq_csat_out_of_range"), None).otherwise(F.col("csat")))
+        .withColumn("is_open", F.col("resolved_at").isNull())
+        .withColumn("resolution_days", F.datediff("resolved_at", "created_at"))
+        .withColumn("run_id", F.lit(run.run_id))
+    ).cache()
+    rows_ok = out.count()
+    _write(out, f"{paths['silver']}/support_tickets", None)
+
+    q = None
+    for ko in failed:
+        part = quality.to_quarantine(ko.drop("_org_ok"), "support_tickets", run.run_id, "ingest_date")
+        q = part if q is None else q.unionByName(part)
+    rows_q = q.count()
+    if rows_q:
+        quality.write_quarantine(q, paths["quarantine"], "support_tickets_silver", "ingest_date")
+    run.count("silver.support_tickets", bronze=rows_in, silver=rows_ok, quarantine=rows_q,
+              csat_fuera_de_rango=out.filter("dq_csat_out_of_range").count(), abiertos=out.filter("is_open").count())
+    run.check("silver.support_tickets.conteo", rows_in == rows_ok + rows_q, f"{rows_in} = {rows_ok} + {rows_q}")
+    out.unpersist()
+    return out
+
+
 def build_masters(spark: SparkSession, cfg: dict, run: Run) -> None:
     build_customers(spark, cfg, run)
     build_resources(spark, cfg, run)
     build_users(spark, cfg, run)
     build_billing(spark, cfg, run)
+    build_tickets(spark, cfg, run)
 
 
 # ---------------------------------------------------------------- eventos

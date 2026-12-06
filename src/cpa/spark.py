@@ -1,6 +1,8 @@
 """SparkSession única para notebooks, jobs y tests."""
 from pyspark.sql import SparkSession
 
+from cpa.config import ROOT
+
 
 def get_spark(cfg: dict) -> SparkSession:
     s = cfg["spark"]
@@ -15,6 +17,9 @@ def get_spark(cfg: dict) -> SparkSession:
         # trae el DataFrame y no la tabla entera. Es lo que hace idempotente cada
         # escritura: volver a correr un día o un lote pisa exactamente lo mismo.
         .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
+        # La carga a Cassandra corre código de cpa en los executors (D-18): los workers
+        # de Python tienen que poder importar el paquete, se lance como se lance el job.
+        .config("spark.executorEnv.PYTHONPATH", str(ROOT / "src"))
         .config("spark.ui.showConsoleProgress", "false")
         .getOrCreate()
     )

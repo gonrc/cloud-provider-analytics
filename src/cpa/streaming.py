@@ -101,6 +101,9 @@ class BatchWriter:
 
 
 def run_stream(spark, cfg: dict, run: Run, speed: bool = True, serving_on: bool = True, checkpoint_name: str = "bronze_usage_events"):
+    if speed and serving_on:
+        from cpa import serving
+        serving.ensure_schema(cfg)
     writer = BatchWriter(spark, cfg, run, speed, serving_on)
     q = (
         build_stream(spark, cfg).writeStream.foreachBatch(writer)
@@ -148,7 +151,7 @@ def main() -> int:
         if not serving_on:
             print("Cassandra no responde: la capa speed recalcula Silver y Gold pero no carga serving")
     rows, progress = run_stream(spark, cfg, run, speed=not args.sin_speed, serving_on=serving_on)
-    ev = Path(cfg["paths"]["evidence"]) / "02_entrega"
+    ev = Path(cfg["paths"]["evidence_out"])
     if rows:
         _write_csv(rows, ev / "streaming_lotes.csv")
         _write_csv(progress, ev / "streaming_progreso.csv")

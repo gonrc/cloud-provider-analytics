@@ -1,5 +1,8 @@
 -r requirements.txt
 pytest>=8
+# Notebooks y el experimento E9, que reproduce la carga de la entrega 2 con pandas.
+pandas>=2.0
+pyarrow>=14
 ipykernel>=6
 nbconvert>=7
 nbformat>=5

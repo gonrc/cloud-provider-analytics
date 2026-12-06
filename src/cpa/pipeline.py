@@ -2,12 +2,13 @@
 
 1. Landing: extrae y verifica contra el manifiesto. Si un archivo cambió, no sigue.
 2. Batch → Bronze: las siete fuentes CSV.
-3. Silver de maestros: customers_orgs, resources, users y billing_monthly.
+3. Silver de maestros: customers_orgs, resources, users, billing_monthly y support_tickets.
 4. Capa speed: streaming de eventos a Bronze; cada micro-lote recalcula Silver y Gold
    de las fechas que tocó y, si Cassandra responde, las carga.
-5. Capa batch: recalcula Silver de eventos y Gold completos (la cifra definitiva) y
-   el mart de anomalías.
-6. Serving: carga Gold completo en Cassandra y corre las consultas.
+5. Capa batch: recalcula Silver de eventos y el mart diario completos (la cifra
+   definitiva) y los marts que salen de ellos y de los maestros: anomalías, top-N de
+   servicios, revenue, tickets y GenAI.
+6. Serving: carga los seis marts en Cassandra desde los executors y corre las consultas.
 
 Cada paso deja su registro en evidence/runs/. Todo es idempotente: correrlo dos
 veces deja los mismos conteos (ver `make idempotencia`).
@@ -54,7 +55,7 @@ def main() -> int:
     print(f"[{time.time() - t0:5.0f} s] silver de maestros listo")
 
     rows, progress = streaming.run_stream(spark, cfg, run, speed=True, serving_on=serving_on)
-    ev = Path(paths["evidence"]) / "02_entrega"
+    ev = Path(paths["evidence_out"])
     if rows:
         streaming._write_csv(rows, ev / "streaming_lotes.csv")
         streaming._write_csv(progress, ev / "streaming_progreso.csv")
@@ -63,11 +64,11 @@ def main() -> int:
 
     silver.build_events(spark, cfg, run).unpersist()
     gold.build_daily(spark, cfg, run)
-    gold.build_anomalies(spark, cfg, run)
+    gold.build_marts(spark, cfg, run)
     print(f"[{time.time() - t0:5.0f} s] capa batch lista")
 
     if serving_on:
-        serving.load_daily(spark, cfg, run)
+        serving.load_all(spark, cfg, run)
         print(f"[{time.time() - t0:5.0f} s] serving cargado")
     spark.stop()
     if serving_on:

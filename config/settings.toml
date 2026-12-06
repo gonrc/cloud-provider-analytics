@@ -12,6 +12,8 @@ gold        = "datalake/gold"
 quarantine  = "datalake/quarantine"
 checkpoints = "datalake/_checkpoints"
 evidence    = "evidence"
+# Salidas de la corrida actual: consultas, micro-lotes y experimentos de la entrega final.
+evidence_out = "evidence/final"
 
 [spark]
 app_name           = "cloud-provider-analytics"
@@ -27,7 +29,8 @@ max_files_per_trigger = 10
 late_threshold = "1 hour"
 
 [quality]
-# Costo mínimo aceptado por evento. Entre -0,01 y 0 se toma como redondeo (D-04, 7.5).
+# Costo mínimo aceptado por evento. Entre -0,01 y 0 se toma como redondeo; por debajo, el
+# evento va a quarantine con la regla costo_negativo (regla de negocio, D-16).
 min_cost_usd = -0.01
 
 [anomaly]
@@ -36,12 +39,19 @@ z_threshold = 3.5
 # Días mínimos de historia de una organización y servicio para calcular el score.
 min_days = 14
 
+[gold]
+# Consulta 2: ranking de servicios por costo acumulado en una ventana móvil (D-17). La
+# consigna pide 14 días; la columna window_days de cada fila registra la ventana usada.
+top_services_window_days = 14
+
 [serving]
 # Cassandra local (D-09). Si hiciera falta usuario y clave, van en .env, nunca acá.
 host = "127.0.0.1"
 port = 9042
 keyspace = "cloud_analytics"
 replication_factor = 1
+# Escrituras en vuelo por tarea de Spark al cargar Cassandra desde los executors (D-18).
+write_concurrency = 64
 
 [genai]
 # Precio de referencia para el costo estimado por tokens (DECISIONS.md, D-12), en USD por
